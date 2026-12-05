@@ -7,6 +7,7 @@
     int page = ViewBag.Page;
     int totalPages = ViewBag.TotalPages;
     int total = ViewBag.Total;
+    ViewData["CompareIds"] = Context.Request.Query["ids"].ToString();
 }
 
 <div class="card">
@@ -46,12 +47,12 @@
         <div class="pager">
             @if (page > 1)
             {
-                <a asp-action="Index" asp-route-categoryId="@categoryId" asp-route-keyword="@keyword" asp-route-page="@(page - 1)">上一页</a>
+                <a asp-action="Index" asp-route-categoryId="@categoryId" asp-route-keyword="@keyword" asp-route-ids="@ViewData["CompareIds"]" asp-route-page="@(page - 1)">上一页</a>
             }
             <span class="current">@(page) / @(totalPages)</span>
             @if (page < totalPages)
             {
-                <a asp-action="Index" asp-route-categoryId="@categoryId" asp-route-keyword="@keyword" asp-route-page="@(page + 1)">下一页</a>
+                <a asp-action="Index" asp-route-categoryId="@categoryId" asp-route-keyword="@keyword" asp-route-ids="@ViewData["CompareIds"]" asp-route-page="@(page + 1)">下一页</a>
             }
         </div>
     }

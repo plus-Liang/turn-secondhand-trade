@@ -1,21 +1,26 @@
 @model Goods
 @{
     var img = Model.Images.OrderBy(i => i.SortOrder).FirstOrDefault();
+    var compareIds = ViewData["CompareIds"] as string;
 }
-<a class="goods-card" asp-controller="Goods" asp-action="Details" asp-route-id="@Model.Id">
-    <div class="goods-thumb">
-        @if (img != null)
-        {
-            <img src="@img.Url" alt="@Model.Title" loading="lazy" />
-        }
-        else
-        {
-            <span>暂无图片</span>
-        }
-    </div>
-    <div class="goods-body">
-        <div class="goods-title">@Model.Title</div>
-        <div class="goods-price">￥@Model.Price.ToString("F2")</div>
-        <div class="goods-meta">@Model.Category?.Name</div>
-    </div>
-</a>
+<div class="goods-card-item">
+    <a class="goods-card" asp-controller="Goods" asp-action="Details" asp-route-id="@Model.Id">
+        <div class="goods-thumb">
+            @if (img != null)
+            {
+                <img src="@img.Url" alt="@Model.Title" loading="lazy" />
+            }
+            else
+            {
+                <span>暂无图片</span>
+            }
+        </div>
+        <div class="goods-body">
+            <div class="goods-title">@Model.Title</div>
+            <div class="goods-price">￥@Model.Price.ToString("F2")</div>
+            <div class="goods-meta">@Model.Category?.Name</div>
+        </div>
+    </a>
+    <a class="btn btn-sm btn-outline" style="margin-top:6px;display:inline-block;"
+       asp-controller="Compare" asp-action="Add" asp-route-ids="@compareIds" asp-route-id="@Model.Id">加入对比</a>
+</div>

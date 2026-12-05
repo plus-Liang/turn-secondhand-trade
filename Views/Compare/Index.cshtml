@@ -1,0 +1,117 @@
+@model List<Goods>
+@{
+    ViewData["Title"] = "商品对比";
+    decimal minPrice = (decimal)ViewBag.MinPrice;
+    string currentIds = ViewBag.Ids as string ?? "";
+    bool truncated = ViewBag.Truncated is true;
+}
+
+@if (Model.Count == 0)
+{
+    <div class="card">
+        <p class="text-muted">还没选择商品。去逛一逛，点商品卡片上的『加入对比』。</p>
+        <a class="btn" asp-controller="Goods" asp-action="Index">去逛一逛</a>
+    </div>
+}
+else
+{
+    @if (truncated)
+    {
+        <p class="text-danger">最多对比 4 件商品，已显示前 4 件。</p>
+    }
+    <div class="flex-between">
+        <p class="text-muted">已选 @Model.Count 件商品</p>
+        <div class="flex" style="gap:10px;">
+            <a class="btn btn-outline" asp-controller="Compare" asp-action="Clear">清空</a>
+            <a class="btn btn-outline" asp-controller="Goods" asp-action="Index" asp-route-ids="@currentIds">继续添加</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>对比项</th>
+                    @foreach (var g in Model)
+                    {
+                        <th><a asp-controller="Goods" asp-action="Details" asp-route-id="@g.Id">@g.Title</a></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>价格</th>
+                    @foreach (var g in Model)
+                    {
+                        <td>
+                            @if (g.Price == minPrice)
+                            {
+                                <span style="color:#e8890c;font-weight:800">￥@g.Price.ToString("F2")</span>
+                                <span class="badge badge-warning">最低价</span>
+                            }
+                            else
+                            {
+                                <span>￥@g.Price.ToString("F2")</span>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr>
+                    <th>分类</th>
+                    @foreach (var g in Model)
+                    {
+                        <td>@g.Category?.Name</td>
+                    }
+                </tr>
+                <tr>
+                    <th>卖家</th>
+                    @foreach (var g in Model)
+                    {
+                        <td>@g.Seller?.UserName</td>
+                    }
+                </tr>
+                <tr>
+                    <th>发布时间</th>
+                    @foreach (var g in Model)
+                    {
+                        <td>@g.CreatedTime.ToString("yyyy-MM-dd")</td>
+                    }
+                </tr>
+                <tr>
+                    <th>状态</th>
+                    @foreach (var g in Model)
+                    {
+                        <td>@g.Status</td>
+                    }
+                </tr>
+                <tr>
+                    <th>描述摘要</th>
+                    @foreach (var g in Model)
+                    {
+                        <td>
+                            @if (string.IsNullOrWhiteSpace(g.Description))
+                            {
+                                <span>—</span>
+                            }
+                            else if (g.Description.Length > 60)
+                            {
+                                <span>@g.Description.Substring(0, 60)…</span>
+                            }
+                            else
+                            {
+                                <span>@g.Description</span>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr>
+                    <th>操作</th>
+                    @foreach (var g in Model)
+                    {
+                        <td><a asp-action="Remove" asp-route-ids="@currentIds" asp-route-id="@g.Id">移除</a></td>
+                    }
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}
