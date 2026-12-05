@@ -52,8 +52,17 @@ public class TransactionController : Controller
         var userId = _userManager.GetUserId(User)!;
         ViewBag.BoughtCount = await _db.Orders.CountAsync(o => o.BuyerId == userId && o.OrderStatus == "已完成");
         ViewBag.SoldCount = await _db.Orders.CountAsync(o => o.SellerId == userId && o.OrderStatus == "已完成");
-        ViewBag.Spent = await _db.Orders.Where(o => o.BuyerId == userId && o.OrderStatus == "已完成").SumAsync(o => (decimal?)o.DealPrice) ?? 0;
-        ViewBag.Earned = await _db.Orders.Where(o => o.SellerId == userId && o.OrderStatus == "已完成").SumAsync(o => (decimal?)o.DealPrice) ?? 0;
+        // SQLite 不支持数据库端 decimal 聚合，先取到内存再求和
+        var boughtPrices = await _db.Orders
+            .Where(o => o.BuyerId == userId && o.OrderStatus == "已完成")
+            .Select(o => o.DealPrice)
+            .ToListAsync();
+        var soldPrices = await _db.Orders
+            .Where(o => o.SellerId == userId && o.OrderStatus == "已完成")
+            .Select(o => o.DealPrice)
+            .ToListAsync();
+        ViewBag.Spent = boughtPrices.Sum();
+        ViewBag.Earned = soldPrices.Sum();
         return View();
     }
 }

@@ -21,7 +21,12 @@ public class StatsController : Controller
         ViewBag.UserCount = await _db.Users.CountAsync();
         ViewBag.OrderCount = await _db.Orders.CountAsync();
         ViewBag.Completed = await _db.Orders.CountAsync(o => o.OrderStatus == "已完成");
-        ViewBag.Turnover = await _db.Orders.Where(o => o.OrderStatus == "已完成").SumAsync(o => (decimal?)o.DealPrice) ?? 0;
+        // SQLite 不支持数据库端 decimal 聚合，先取到内存再求和
+        var completedPrices = await _db.Orders
+            .Where(o => o.OrderStatus == "已完成")
+            .Select(o => o.DealPrice)
+            .ToListAsync();
+        ViewBag.Turnover = completedPrices.Sum();
         return View();
     }
 

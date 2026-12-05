@@ -85,9 +85,12 @@ public class SellerOrderController : Controller
         ViewBag.Pending = await _db.Orders.CountAsync(o => o.SellerId == userId && o.OrderStatus == "待付款");
         ViewBag.Shipping = await _db.Orders.CountAsync(o => o.SellerId == userId && o.OrderStatus == "待收货");
         ViewBag.Done = await _db.Orders.CountAsync(o => o.SellerId == userId && o.OrderStatus == "已完成");
-        ViewBag.TotalAmount = await _db.Orders
+        // SQLite 不支持数据库端 decimal 聚合，先取到内存再求和
+        var donePrices = await _db.Orders
             .Where(o => o.SellerId == userId && o.OrderStatus == "已完成")
-            .SumAsync(o => (decimal?)o.DealPrice) ?? 0;
+            .Select(o => o.DealPrice)
+            .ToListAsync();
+        ViewBag.TotalAmount = donePrices.Sum();
         return View();
     }
 }
