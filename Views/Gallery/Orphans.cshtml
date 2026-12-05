@@ -1,0 +1,40 @@
+@using SecondHandMvc.Controllers
+@model List<OrphanFile>
+@{
+    ViewData["Title"] = "孤儿文件";
+}
+<div class="flex-between">
+    <h2 class="card-title">孤儿文件扫描</h2>
+    <a class="btn btn-outline" asp-action="Index">返回图片库</a>
+</div>
+
+<p class="text-muted">共 @ViewBag.Count 个未被引用的文件（磁盘上有、商品图与轮播图记录里都没有引用）。</p>
+
+@if (Model.Any())
+{
+    <div class="card">
+        <table class="table">
+            <thead><tr><th>文件名</th><th>大小</th><th>操作</th></tr></thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td>@f.FileName</td>
+                        <td>@(f.Bytes / 1024.0).ToString("F1") KB</td>
+                        <td>
+                            <form asp-action="DeleteOrphan" method="post" style="display:inline;" onsubmit="return confirm('确认删除该孤儿文件？');">
+                                <input type="hidden" name="fileName" value="@f.FileName" />
+                                <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                                @Html.AntiForgeryToken()
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="card text-muted">没有孤儿文件，磁盘与数据库一致。</div>
+}

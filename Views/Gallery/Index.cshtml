@@ -1,0 +1,65 @@
+@using SecondHandMvc.Controllers
+@model List<GalleryItem>
+@{
+    ViewData["Title"] = "图片库";
+    string source = ViewBag.Source;
+    int page = ViewBag.Page;
+    int totalPages = ViewBag.TotalPages;
+    int total = ViewBag.Total;
+}
+<div class="flex-between">
+    <h2 class="card-title">图片库</h2>
+    <div class="flex" style="gap:8px;">
+        <a class="category-chip @(source == "" ? "active" : "")" asp-action="Index" asp-route-source="">全部（@total）</a>
+        <a class="category-chip @(source == "goods" ? "active" : "")" asp-action="Index" asp-route-source="goods">商品图</a>
+        <a class="category-chip @(source == "banner" ? "active" : "")" asp-action="Index" asp-route-source="banner">轮播图</a>
+        <a class="btn btn-outline" asp-action="Orphans">孤儿文件扫描</a>
+    </div>
+</div>
+
+<p class="text-muted">共 @total 张，第 @ViewBag.Page / @totalPages 页</p>
+
+@if (Model.Any())
+{
+    <div class="gallery-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;">
+        @foreach (var item in Model)
+        {
+            <div class="card" style="padding:8px;">
+                @if (string.IsNullOrWhiteSpace(item.Url))
+                {
+                    <div style="width:100%;height:140px;object-fit:cover;background:#eee;display:flex;align-items:center;justify-content:center;color:#999;font-size:13px;">暂无图片</div>
+                }
+                else
+                {
+                    <img src="@item.Url" alt="@item.Title" style="width:100%;height:140px;object-fit:cover" loading="lazy" />
+                }
+                <div class="text-muted" style="font-size:12px;margin-top:6px;">@item.Title（@item.Source）</div>
+                <form asp-action="Delete" method="post" style="margin-top:6px;" onsubmit="return confirm('确认删除这张图片？');">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <input type="hidden" name="source" value="@item.Source" />
+                    <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                    @Html.AntiForgeryToken()
+                </form>
+            </div>
+        }
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <div class="pager">
+            @if (page > 1)
+            {
+                <a asp-action="Index" asp-route-source="@source" asp-route-page="@(page - 1)">上一页</a>
+            }
+            <span class="current">@(page) / @(totalPages)</span>
+            @if (page < totalPages)
+            {
+                <a asp-action="Index" asp-route-source="@source" asp-route-page="@(page + 1)">下一页</a>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="card text-muted">该来源下暂无图片。</div>
+}

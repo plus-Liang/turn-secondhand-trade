@@ -27,6 +27,7 @@
                     @if (User.IsInRole("超级管理员") || User.IsInRole("商品管理员"))
                     {
                         <a asp-controller="Admin" asp-action="Index">管理后台</a>
+                        <a asp-controller="Gallery" asp-action="Index">图片库</a>
                     }
                 }
             </nav>
