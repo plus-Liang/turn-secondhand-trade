@@ -34,6 +34,7 @@ public class GoodsPublishController : Controller
             .OrderByDescending(g => g.CreatedTime)
             .Include(g => g.Images)
             .Include(g => g.Category)
+            .Include(g => g.Orders)
             .ToListAsync();
         return View(goods);
     }
@@ -88,6 +89,11 @@ public class GoodsPublishController : Controller
             .FirstOrDefaultAsync(g => g.Id == id && g.SellerId == userId);
 
         if (goods == null) return NotFound();
+        if (goods.Status == "已售")
+        {
+            TempData["Error"] = "已售商品不能再编辑，避免同一商品被重复出售。";
+            return RedirectToAction(nameof(Index));
+        }
 
         await LoadFormDataAsync();
         var model = new GoodsPublishViewModel
@@ -113,6 +119,11 @@ public class GoodsPublishController : Controller
             .FirstOrDefaultAsync(g => g.Id == id && g.SellerId == userId);
 
         if (goods == null) return NotFound();
+        if (goods.Status == "已售")
+        {
+            TempData["Error"] = "已售商品不能再编辑，避免同一商品被重复出售。";
+            return RedirectToAction(nameof(Index));
+        }
         if (!ModelState.IsValid)
         {
             await LoadFormDataAsync();
@@ -147,6 +158,13 @@ public class GoodsPublishController : Controller
         var userId = _userManager.GetUserId(User);
         var goods = await _db.Goods.FirstOrDefaultAsync(g => g.Id == id && g.SellerId == userId);
         if (goods == null) return NotFound();
+
+        // 已售或已有订单的商品禁止删除：GoodsId 是必填外键，EF 会级联删掉买家的订单
+        if (goods.Status == "已售" || await _db.Orders.AnyAsync(o => o.GoodsId == id))
+        {
+            TempData["Error"] = "该商品已有成交或订单记录，删除会连带删掉买家的订单，已阻止。";
+            return RedirectToAction(nameof(Index));
+        }
 
         _db.Goods.Remove(goods);
         await _db.SaveChangesAsync();

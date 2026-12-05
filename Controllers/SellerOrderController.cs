@@ -57,9 +57,9 @@ public class SellerOrderController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ModifyPrice(int id, decimal price)
     {
-        if (price <= 0)
+        if (price <= 0 || price > 100000)
         {
-            TempData["Error"] = "请输入有效的正数价格";
+            TempData["Error"] = "成交价必须在 0.01 ~ 100000 元之间";
             return RedirectToAction(nameof(Index));
         }
 

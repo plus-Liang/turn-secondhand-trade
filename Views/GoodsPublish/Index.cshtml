@@ -33,10 +33,16 @@
                         </td>
                         <td>@g.CreatedTime.ToString("yyyy-MM-dd")</td>
                         <td>
-                            <a class="btn btn-sm btn-outline" asp-action="Edit" asp-route-id="@g.Id">编辑</a>
-                            <form asp-action="Delete" asp-route-id="@g.Id" method="post" style="display:inline;" onsubmit="return confirm('确认删除该商品？');">
-                                <button type="submit" class="btn btn-sm btn-danger">删除</button>
-                            </form>
+                            @if (g.Status != "已售")
+                            {
+                                <a class="btn btn-sm btn-outline" asp-action="Edit" asp-route-id="@g.Id">编辑</a>
+                            }
+                            @if (g.Status != "已售" && !g.Orders.Any())
+                            {
+                                <form asp-action="Delete" asp-route-id="@g.Id" method="post" style="display:inline;" onsubmit="return confirm('确认删除该商品？');">
+                                    <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }

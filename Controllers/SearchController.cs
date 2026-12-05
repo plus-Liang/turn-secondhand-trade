@@ -44,19 +44,26 @@ public class SearchController : Controller
             query = query.Where(g => g.Title.Contains(keyword));
         if (categoryId is > 0)
             query = query.Where(g => g.CategoryId == categoryId);
-        if (minPrice.HasValue)
-            query = query.Where(g => g.Price >= minPrice.Value);
-        if (maxPrice.HasValue)
-            query = query.Where(g => g.Price <= maxPrice.Value);
 
-        var total = await query.CountAsync();
+        // decimal 不能下推到 SQLite：带导航属性一次取回，价格区间与排序在内存做
+        var all = await query
+            .Include(g => g.Images)
+            .Include(g => g.Category)
+            .ToListAsync();
+
+        if (minPrice.HasValue) all = all.Where(g => g.Price >= minPrice.Value).ToList();
+        if (maxPrice.HasValue) all = all.Where(g => g.Price <= maxPrice.Value).ToList();
+
+        var total = all.Count;
         var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
         page = Math.Clamp(page, 1, totalPages);
 
-        var goods = await query.OrderBy(g => g.Price)
-            .Skip((page - 1) * pageSize).Take(pageSize)
-            .Include(g => g.Images).Include(g => g.Category)
-            .ToListAsync();
+        var goods = all
+            .OrderBy(g => g.Price)
+            .ThenByDescending(g => g.CreatedTime)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
 
         ViewBag.Categories = await _db.Categories.OrderBy(c => c.SortOrder).ToListAsync();
         ViewBag.Keyword = keyword ?? "";

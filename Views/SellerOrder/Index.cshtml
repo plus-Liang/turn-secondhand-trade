@@ -23,7 +23,7 @@
                                     <button class="btn btn-sm btn-success">确认收款</button>
                                 </form>
                                 <form asp-action="ModifyPrice" asp-route-id="@o.Id" method="post" class="flex mt-2" style="gap:4px;">
-                                    <input name="price" class="form-control" style="width:110px;" type="number" step="0.01" value="@o.DealPrice" />
+                                    <input name="price" class="form-control" style="width:110px;" type="number" step="0.01" min="0.01" max="100000" value="@o.DealPrice" />
                                     <button class="btn btn-sm btn-outline">改价</button>
                                 </form>
                             }
