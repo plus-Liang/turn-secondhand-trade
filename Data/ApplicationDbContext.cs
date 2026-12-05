@@ -41,9 +41,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .WithMany(t => t.Goods);
 
         // 一个商品仅允许一个有效订单
-        builder.Entity<Order>()
-            .HasIndex(o => o.GoodsId)
-            .IsUnique();
+        builder.Entity<Order>().HasIndex(o => o.GoodsId);
 
         builder.Entity<Category>().HasIndex(c => c.Name).IsUnique();
         builder.Entity<Tag>().HasIndex(t => t.Name).IsUnique();

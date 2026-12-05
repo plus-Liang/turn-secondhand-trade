@@ -74,7 +74,8 @@ public class OrderController : Controller
         await using var tx = await _db.Database.BeginTransactionAsync();
         try
         {
-            var exists = await _db.Orders.AnyAsync(o => o.GoodsId == goodsId);
+            // 查重需排除已取消订单：商品被取消后应可重新下单
+            var exists = await _db.Orders.AnyAsync(o => o.GoodsId == goodsId && o.OrderStatus != "已取消");
             if (exists)
             {
                 await tx.RollbackAsync();
