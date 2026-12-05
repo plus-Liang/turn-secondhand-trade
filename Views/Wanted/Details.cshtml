@@ -1,0 +1,31 @@
+@model Wanted
+@{
+    ViewData["Title"] = "求购详情";
+}
+<div class="card" style="max-width:720px;">
+    <h2 class="card-title">@Model.Title</h2>
+    <p class="goods-price" style="font-size:26px;">预算 ￥@Model.Budget.ToString("F2")</p>
+    <p>分类：@Model.Category?.Name</p>
+    <p>发布者：@(Model.Buyer?.UserName)</p>
+    <p>
+        状态：
+        @switch (Model.Status)
+        {
+            case "求购中": <span class="badge badge-success">求购中</span>; break;
+            case "已完成": <span class="badge badge-primary">已完成</span>; break;
+            default: <span class="badge badge-muted">@Model.Status</span>; break;
+        }
+    </p>
+    <p>发布时间：@Model.CreatedTime.ToString("yyyy-MM-dd HH:mm")</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="text-muted">@Model.Description</p>
+    }
+
+    @if (ViewBag.CanClose is true && Model.Status == "求购中")
+    {
+        <form asp-action="Close" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('确认关闭这条求购？');">
+            <button type="submit" class="btn btn-danger">关闭求购</button>
+        </form>
+    }
+</div>

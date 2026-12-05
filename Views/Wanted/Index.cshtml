@@ -1,0 +1,71 @@
+@model List<Wanted>
+@{
+    ViewData["Title"] = "求购清单";
+    var categories = ViewBag.Categories as List<Category> ?? new();
+    int categoryId = ViewBag.CategoryId;
+    string keyword = ViewBag.Keyword;
+    int page = ViewBag.Page;
+    int totalPages = ViewBag.TotalPages;
+    int total = ViewBag.Total;
+}
+
+<div class="card">
+    <form class="toolbar" method="get" asp-action="Index">
+        <select name="categoryId" class="form-control">
+            <option value="0">全部分类</option>
+            @foreach (var c in categories)
+            {
+                if (c.Id == categoryId)
+                {
+                    <option value="@c.Id" selected>@c.Name</option>
+                }
+                else
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            }
+        </select>
+        <input name="keyword" class="form-control" placeholder="搜索求购..." value="@keyword" />
+        <button type="submit" class="btn">搜索</button>
+        <a class="btn btn-outline" asp-controller="Wanted" asp-action="Create">发布求购</a>
+    </form>
+</div>
+
+<p class="text-muted">共 @total 条求购</p>
+
+@if (Model.Any())
+{
+    <div class="goods-grid">
+        @foreach (var w in Model)
+        {
+            <a class="goods-card" asp-controller="Wanted" asp-action="Details" asp-route-id="@w.Id">
+                <div class="goods-body">
+                    <div class="goods-title">@w.Title</div>
+                    <div class="goods-price">预算 ￥@w.Budget.ToString("F2")</div>
+                    <div class="goods-meta">
+                        @w.Category?.Name · @(w.Buyer?.UserName) · @w.CreatedTime.ToString("MM-dd")
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <div class="category-row mt-3">
+            @if (page > 1)
+            {
+                <a class="category-chip" asp-route-page="@(page - 1)" asp-route-keyword="@keyword" asp-route-categoryId="@categoryId">上一页</a>
+            }
+            <span class="text-muted">第 @ViewBag.Page / @totalPages 页</span>
+            @if (page < totalPages)
+            {
+                <a class="category-chip" asp-route-page="@(page + 1)" asp-route-keyword="@keyword" asp-route-categoryId="@categoryId">下一页</a>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="card"><p class="text-muted">暂无求购信息，点右上角「发布求购」发一条吧。</p></div>
+}

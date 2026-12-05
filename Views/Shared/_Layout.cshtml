@@ -16,6 +16,7 @@
             <nav class="main-nav">
                 <a asp-controller="Home" asp-action="Index">首页</a>
                 <a asp-controller="Goods" asp-action="Index">逛一逛</a>
+                <a asp-controller="Wanted" asp-action="Index">求购</a>
                 @if (SignInManager.IsSignedIn(User))
                 {
                     <a asp-controller="GoodsPublish" asp-action="Create">发布商品</a>

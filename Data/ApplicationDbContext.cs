@@ -30,6 +30,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<Coupon> Coupons => Set<Coupon>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Wanted> Wanteds => Set<Wanted>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

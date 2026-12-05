@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "我的求购";
+    var groups = ViewBag.Groups as List<(string Name, List<Wanted> Items)> ?? new();
+}
+<h2 class="card-title">我的求购</h2>
+@{
+    var any = groups.Any(g => g.Items.Any());
+}
+@if (!any)
+{
+    <div class="card"><p class="text-muted">还没有发过求购，<a asp-controller="Wanted" asp-action="Create">去发布一条</a>。</p></div>
+}
+@foreach (var g in groups)
+{
+    @if (g.Items.Any())
+    {
+        <div class="card mt-3">
+            <h3 class="card-title">@g.Name（@g.Items.Count）</h3>
+            <table class="table">
+                <thead><tr><th>标题</th><th>预算</th><th>分类</th><th>时间</th><th>操作</th></tr></thead>
+                <tbody>
+                    @foreach (var w in g.Items)
+                    {
+                        <tr>
+                            <td><a asp-controller="Wanted" asp-action="Details" asp-route-id="@w.Id">@w.Title</a></td>
+                            <td>￥@w.Budget.ToString("F2")</td>
+                            <td>@w.Category?.Name</td>
+                            <td>@w.CreatedTime.ToString("yyyy-MM-dd")</td>
+                            <td><a class="btn btn-sm btn-outline" asp-controller="Wanted" asp-action="Details" asp-route-id="@w.Id">详情</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

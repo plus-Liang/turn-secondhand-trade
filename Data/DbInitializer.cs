@@ -66,6 +66,20 @@ public static class DbInitializer
             await db.SaveChangesAsync();
         }
 
+        // 示例求购
+        if (!await db.Wanteds.AnyAsync())
+        {
+            var zs = await userManager.FindByNameAsync("zhangsan");
+            var ad = await userManager.FindByNameAsync("admin");
+            var cBook = await db.Categories.FirstAsync(c => c.Name == "教材教辅");
+            var cElec = await db.Categories.FirstAsync(c => c.Name == "电子产品");
+            db.Wanteds.AddRange(
+                new Wanted { Title = "求购 二手 Kindle 一台", Description = "屏幕无划痕即可，带保护壳更好。", Budget = 400m, CategoryId = cElec.Id, BuyerId = zs!.Id },
+                new Wanted { Title = "求购 考研英语真题", Description = "近十年即可，有笔记也能接受。", Budget = 30m, CategoryId = cBook.Id, BuyerId = ad!.Id },
+                new Wanted { Title = "求购 静音鼠标", Description = "图书馆用，越安静越好。", Budget = 50m, CategoryId = cElec.Id, BuyerId = zs.Id });
+            await db.SaveChangesAsync();
+        }
+
         // 公告
         if (!await db.Announcements.AnyAsync())
         {
