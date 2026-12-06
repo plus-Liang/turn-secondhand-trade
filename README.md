@@ -36,7 +36,7 @@ dotnet restore
 dotnet run
 ```
 
-默认监听 `http://localhost:5xxx`（见 `Properties/launchSettings.json`），数据库文件生成在运行目录下的 `secondhand.db`。
+默认监听 `http://localhost:5000`（无 `launchSettings.json`，走 Kestrel 默认端口），数据库文件生成在运行目录下的 `secondhand.db`。
 
 > 重置数据库：删掉 `secondhand.db`（或 Docker 的 `secondhand-data` 卷）后重启即可，本项目用 `EnsureCreated`，不做增量迁移。
 
