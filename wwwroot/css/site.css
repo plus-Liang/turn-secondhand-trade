@@ -203,3 +203,21 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     .main-nav { order: 3; width: 100%; }
     .grid-2 { grid-template-columns: 1fr; }
 }
+
+/* ---------- 页头搜索下拉 ---------- */
+.header-search { position: relative; flex: none; }
+.header-search .form-control { width: 220px; padding: 7px 12px; font-size: 14px; }
+.suggest-list {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.08); padding: 6px; margin: 0; list-style: none;
+    max-height: 320px; overflow-y: auto;
+}
+.suggest-list a {
+    display: block; padding: 8px 10px; border-radius: 8px;
+    color: var(--text); font-size: 14px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+.suggest-list a:hover, .suggest-list a.active { background: var(--bg); color: var(--primary); }
+.suggest-empty { padding: 10px; color: var(--muted); font-size: 13px; }
+@media (max-width: 860px) { .header-search { width: 100%; order: 4; } .header-search .form-control { width: 100%; } }

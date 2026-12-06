@@ -31,6 +31,11 @@
                     }
                 }
             </nav>
+            <form class="header-search" asp-controller="Search" asp-action="Index" method="get" autocomplete="off">
+                <input id="globalSearch" name="keyword" class="form-control" type="search"
+                       placeholder="搜商品…" aria-label="搜索商品" />
+                <ul id="globalSearchList" class="suggest-list" style="display:none;"></ul>
+            </form>
             <div class="user-area">
                 @if (SignInManager.IsSignedIn(User))
                 {
@@ -75,6 +80,11 @@
     </footer>
 
     <script src="~/js/site.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            setupSearchSuggest('globalSearch', 'globalSearchList');
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

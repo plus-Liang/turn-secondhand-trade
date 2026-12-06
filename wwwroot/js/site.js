@@ -60,30 +60,57 @@ async function submitComment(goodsId) {
     }
 }
 
-// 搜索自动补全（Ajax）
+// 搜索自动补全（Ajax）：300ms 防抖、≥2 字才请求、最多 8 条、键盘可操作
 async function setupSearchSuggest(inputId, listId) {
     const input = document.getElementById(inputId);
     const list = document.getElementById(listId);
     if (!input || !list) return;
     let timer = null;
+    let activeIndex = -1;
+    function clearSuggest() { list.innerHTML = ''; list.style.display = 'none'; activeIndex = -1; }
     input.addEventListener('input', () => {
         clearTimeout(timer);
+        const kw = input.value.trim();
+        if (kw.length < 2) { clearSuggest(); return; }
         timer = setTimeout(async () => {
-            const kw = input.value.trim();
-            if (!kw) { list.innerHTML = ''; list.style.display = 'none'; return; }
             try {
                 const res = await fetch('/Search/Suggest?keyword=' + encodeURIComponent(kw));
-                const items = await res.json();
+                if (!res.ok) { clearSuggest(); console.error('suggest http ' + res.status); return; }
+                const items = (await res.json()).slice(0, 8);
                 list.innerHTML = '';
-                items.forEach(it => {
-                    const a = document.createElement('a');
-                    a.href = '/Goods/Details/' + it.id;
-                    a.textContent = it.title;
-                    list.appendChild(a);
-                });
-                list.style.display = items.length ? 'block' : 'none';
-            } catch (e) { console.error(e); }
-        }, 250);
+                activeIndex = -1;
+                if (!items.length) {
+                    const li = document.createElement('li');
+                    li.className = 'suggest-empty';
+                    li.textContent = '没有匹配的商品';
+                    list.appendChild(li);
+                } else {
+                    items.forEach(it => {
+                        const a = document.createElement('a');
+                        a.href = '/Goods/Details/' + it.id;
+                        a.textContent = it.title;
+                        list.appendChild(a);
+                    });
+                }
+                list.style.display = 'block';
+            } catch (e) { clearSuggest(); console.error(e); }
+        }, 300);
+    });
+    input.addEventListener('keydown', (e) => {
+        const links = Array.from(list.querySelectorAll('a'));
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (!links.length) return;
+            e.preventDefault();
+            activeIndex = e.key === 'ArrowDown'
+                ? (activeIndex + 1) % links.length
+                : (activeIndex - 1 + links.length) % links.length;
+            links.forEach((a, i) => a.classList.toggle('active', i === activeIndex));
+        } else if (e.key === 'Enter' && activeIndex >= 0 && links[activeIndex]) {
+            e.preventDefault();
+            window.location.href = links[activeIndex].href;
+        } else if (e.key === 'Escape') {
+            clearSuggest();
+        }
     });
     document.addEventListener('click', (e) => {
         if (!list.contains(e.target) && e.target !== input) list.style.display = 'none';
