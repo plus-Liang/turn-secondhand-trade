@@ -136,6 +136,18 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult ResetPassword(string email, string token)
     {
+        // 部分客户端/复制粘贴会把查询串里的 '+' 还原成空格，导致令牌校验失败（Invalid token）。
+        // 重置令牌是 Base64 串，空格只可能是 '+' 被错误解码，这里还原后再交给表单。
+        if (!string.IsNullOrEmpty(token) && token.Contains(' '))
+            token = token.Replace(' ', '+');
+
+        // 动作参数绑定会把原始 query 值写进 ModelState，asp-for 渲染时优先读 ModelState，
+        // 不清理的话页面上仍是带空格的旧值，提交照样失败。
+        foreach (var key in ModelState.Keys
+                     .Where(k => string.Equals(k, "Token", StringComparison.OrdinalIgnoreCase))
+                     .ToList())
+            ModelState.Remove(key);
+
         return View(new ResetPasswordViewModel { Email = email, Token = token });
     }
 
