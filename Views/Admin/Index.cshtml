@@ -14,6 +14,17 @@
 </div>
 
 <div class="card mt-3">
+    <h3 class="card-title">演示数据</h3>
+    <p class="muted">
+        一键生成一套演示数据：演示买家 <b>lisi</b>（密码 123456）、多状态商品、待付款/已完成/待收货/已取消订单、
+        通知、举报、求购、收藏、评论、私信和操作日志。只在没有演示数据时写入，重复点击不会重复造数。
+    </p>
+    <form asp-controller="Admin" asp-action="SeedDemo" method="post">
+        <button type="submit" class="btn btn-primary">一键生成演示数据</button>
+    </form>
+</div>
+
+<div class="card mt-3">
     <h3 class="card-title">快捷入口</h3>
     <div class="category-row">
         <a class="category-chip" asp-controller="GoodsAudit" asp-action="Index">商品审核</a>

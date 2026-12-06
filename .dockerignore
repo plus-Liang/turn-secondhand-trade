@@ -1,0 +1,12 @@
+bin/
+obj/
+.git/
+.vs/
+*.db
+*.db-shm
+*.db-wal
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
+docs/
+deploy.ps1
+smoke.ps1

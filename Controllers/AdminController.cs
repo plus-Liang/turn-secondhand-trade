@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SecondHandMvc.Data;
+using SecondHandMvc.Models;
 
 namespace SecondHandMvc.Controllers;
 
@@ -9,8 +11,13 @@ namespace SecondHandMvc.Controllers;
 public class AdminController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public AdminController(ApplicationDbContext db) => _db = db;
+    public AdminController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+    {
+        _db = db;
+        _userManager = userManager;
+    }
 
     /// <summary>后台仪表盘</summary>
     public async Task<IActionResult> Index()
@@ -36,6 +43,16 @@ public class AdminController : Controller
             .Take(20)
             .ToListAsync();
         return View(orders);
+    }
+
+    /// <summary>一键生成演示数据（幂等，演示环境用；不影响已有数据）。</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SeedDemo()
+    {
+        var (seeded, message) = await DemoSeeder.SeedAsync(_db, _userManager);
+        TempData[seeded ? "Success" : "Error"] = message;
+        return RedirectToAction(nameof(Index));
     }
 
     /// <summary>最新商品</summary>
