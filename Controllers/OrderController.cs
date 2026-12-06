@@ -110,6 +110,15 @@ public class OrderController : Controller
             _db.Orders.Add(order);
             goods.Status = "已售";
 
+            // 通知卖家（与订单同一次 SaveChanges 提交）
+            _db.Notifications.Add(new Notification
+            {
+                UserId = goods.SellerId,
+                Content = $"你的商品《{goods.Title}》已被下单，请尽快联系买家",
+                IsRead = false,
+                CreatedTime = DateTime.Now
+            });
+
             await _db.SaveChangesAsync();
             await tx.CommitAsync();
 

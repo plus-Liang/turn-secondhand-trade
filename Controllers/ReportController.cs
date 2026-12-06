@@ -70,11 +70,20 @@ public class ReportController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Handle(int id, string result)
     {
-        var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == id);
+        var report = await _db.Reports.Include(r => r.Goods).FirstOrDefaultAsync(r => r.Id == id);
         if (report != null)
         {
             report.Status = "已处理";
             report.HandleResult = result;
+            // 通知举报人（与处理结果同一次 SaveChanges 提交）
+            var handled = string.IsNullOrWhiteSpace(result) ? "已处理" : result.Trim();
+            _db.Notifications.Add(new Notification
+            {
+                UserId = report.UserId,
+                Content = $"你对《{report.Goods?.Title ?? "该商品"}》的举报已处理：{handled}",
+                IsRead = false,
+                CreatedTime = DateTime.Now
+            });
             await _db.SaveChangesAsync();
         }
         return RedirectToAction(nameof(Index));

@@ -69,6 +69,17 @@ public class BuyerOrderController : Controller
 
         order.OrderStatus = "已取消";
         if (order.Goods != null) order.Goods.Status = "在售";
+        // 通知卖家（与取消状态同一次 SaveChanges 提交）
+        if (order.Goods != null)
+        {
+            _db.Notifications.Add(new Notification
+            {
+                UserId = order.SellerId,
+                Content = $"买家取消了《{order.Goods.Title}》的订单，商品已重新上架",
+                IsRead = false,
+                CreatedTime = DateTime.Now
+            });
+        }
         await _db.SaveChangesAsync();
         TempData["Success"] = "订单已取消";
         return RedirectToAction(nameof(Index));
