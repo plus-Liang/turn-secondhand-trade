@@ -5,7 +5,6 @@
     var cover = Model.Images.OrderBy(i => i.SortOrder).FirstOrDefault();
     bool isFavorited = ViewBag.IsFavorited;
     bool isOwner = User.FindFirstValue(ClaimTypes.NameIdentifier) == Model.SellerId;
-    bool isAdmin = User.IsInRole("超级管理员") || User.IsInRole("商品管理员");
 }
 
 <div class="card">
@@ -39,9 +38,13 @@
                 {
                     <button class="btn btn-outline @(isFavorited ? "faved" : "")" onclick="toggleFavorite(@Model.Id, this)">@(isFavorited ? "已收藏" : "收藏")</button>
                 }
-                @if (isOwner || isAdmin)
+                @if (isOwner)
                 {
                     <a class="btn btn-outline" asp-controller="GoodsPublish" asp-action="Edit" asp-route-id="@Model.Id">编辑</a>
+                }
+                @if (User.Identity?.IsAuthenticated == true && !isOwner)
+                {
+                    <a class="btn btn-outline" asp-controller="Report" asp-action="Create" asp-route-goodsId="@Model.Id">举报</a>
                 }
                 <a class="btn btn-outline" asp-controller="Compare" asp-action="Add" asp-route-id="@Model.Id">加入对比</a>
             </div>
